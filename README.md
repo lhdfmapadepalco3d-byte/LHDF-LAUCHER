@@ -10,6 +10,15 @@ A ativação por chave continua dentro de cada programa; o launcher não vende n
 
 © 2026 Luis Henrique da Fonseca (LHDF). Todos os direitos reservados.
 
+## Baixar
+
+👉 **[Baixar o LHDF Launcher (versão mais nova)](https://github.com/lhdfmapadepalco3d-byte/LHDF-LAUCHER/releases/latest)**
+
+- **Windows:** baixe `LHDF-Launcher-Instalador-x.y.z.exe` e abra. Se aparecer o aviso azul do Windows
+  (SmartScreen), clique em **Mais informações › Executar assim mesmo**.
+- **Mac:** baixe o `.dmg` (`arm64` para chip Apple M1/M2/M3…, `x64` para Intel) e arraste o app para
+  **Aplicativos**. Na primeira vez, abra com **botão direito › Abrir**.
+
 ## Como funciona
 
 - A lista de programas é o arquivo **`catalogo.json`** deste repositório. O launcher lê esse arquivo
@@ -66,6 +75,12 @@ O nome do arquivo precisa ter o **nome do programa** (campo `arquivo`) e a **ver
 2. Pronto: quem tem a versão antiga vê "Atualizar" no launcher. Não precisa mexer no catálogo.
 
 ## Gerar o launcher (instalador)
+
+**Versão nova para baixar:** aumente `version` no `package.json` (e `launcher.versao` no `catalogo.json`)
+e crie uma tag `v` + versão (ex.: `v1.0.1`) em **Releases › Draft a new release**. O GitHub gera o
+Windows e o Mac e coloca os instaladores na página de Releases sozinho.
+
+Só para testar, sem publicar:
 
 - **Windows (.exe):** aba **Actions** › **Gerar versão Windows** › **Run workflow** › baixar em **Artifacts**.
 - **Mac (.dmg):** aba **Actions** › **Gerar versão Mac** › **Run workflow** › baixar em **Artifacts**.

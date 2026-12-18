@@ -5,6 +5,8 @@ on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+permissions:
+  contents: write
 jobs:
   mac:
     runs-on: macos-latest
@@ -43,3 +45,12 @@ jobs:
             dist/*.dmg
             dist/*.zip
           retention-days: 30
+      # ao criar uma tag v1.2.3, anexa os instaladores na página de Releases (link público para baixar)
+      - name: Publicar em Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LHDF Launcher ${{ github.ref_name }}
+          files: |
+            dist/*.dmg
+            dist/*.zip
