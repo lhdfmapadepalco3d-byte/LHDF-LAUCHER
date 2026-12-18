@@ -26,11 +26,20 @@ jobs:
           name: LHDF-Launcher-Windows
           path: dist/*.exe
           retention-days: 30
-      # ao criar uma tag v1.2.3, anexa os instaladores na página de Releases (link público para baixar)
+      # publica os instaladores na página de Releases (link público para baixar), na versão do package.json
+      - name: Ler a versão
+        id: v
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Publicar em Releases
-        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: LHDF Launcher ${{ github.ref_name }}
+          tag_name: v${{ steps.v.outputs.v }}
+          target_commitish: ${{ github.sha }}
+          name: LHDF Launcher ${{ steps.v.outputs.v }}
+          make_latest: true
+          body: |
+            **Windows:** baixe o `.exe` e abra. Se aparecer o aviso azul do Windows, clique em *Mais informações › Executar assim mesmo*.
+            **Mac:** baixe o `.dmg` (`arm64` = chip Apple, `x64` = Intel), arraste para Aplicativos e, na primeira vez, abra com *botão direito › Abrir*.
           files: |
             dist/*.exe
