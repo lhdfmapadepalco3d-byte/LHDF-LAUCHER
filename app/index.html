@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:">
+<title>LHDF Launcher</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg0:#0b1017;--bg1:#121a24;--card:rgba(22,30,40,.92);--line:rgba(255,255,255,.08);--fg:#e9eef5;--mut:#9aa6b6;--mut2:#8b95a3;--ac:#2f6bff;--ac2:#6c9bff;--grn:#1faa59;--warn:#ffb800}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,Roboto,Arial,sans-serif;color:var(--fg);
+background:radial-gradient(ellipse 70% 55% at 50% 115%,rgba(70,100,255,.26),transparent 70%),linear-gradient(180deg,var(--bg0),var(--bg1));background-attachment:fixed;
+display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+button{font:600 14px "Segoe UI",system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;color:#fff;background:#2b3542;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.15)}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default;filter:none;transform:none}
+button.pri{background:var(--ac)}button.grn{background:var(--grn)}button.ghost{background:transparent;border:1px solid rgba(255,255,255,.14)}
+button.warn{background:#c98a00}
+
+/* cabeçalho */
+header{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(28,35,44,.9),rgba(21,26,33,.7));backdrop-filter:blur(8px)}
+.lg{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.brand b{font-size:22px;letter-spacing:3px}.brand b i{font-style:normal;color:var(--ac2);letter-spacing:1px;font-weight:600;margin-left:6px}
+.brand span{display:block;color:var(--mut);font-size:13px;margin-top:-2px}
+header .sp{flex:1}
+.pill{display:none;align-items:center;gap:10px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(255,184,0,.12);border:1px solid rgba(255,184,0,.45);font-size:13px}
+.pill.on{display:flex}.pill button{padding:6px 12px;font-size:13px;border-radius:999px}
+.ib{width:40px;height:40px;padding:0;display:grid;place-items:center;background:#242d38}
+.ib svg{width:18px;height:18px}
+.ib.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+
+main{flex:1;overflow:auto;padding:20px 28px 16px}
+.wrap{max-width:1120px;margin:0 auto}
+
+/* destaque */
+.hero{position:relative;display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:center;padding:24px 34px;border-radius:22px;overflow:hidden;
+background:radial-gradient(ellipse 60% 90% at 85% 50%,rgba(47,107,255,.35),transparent 70%),linear-gradient(135deg,#1a2533,#0f161f);border:1px solid rgba(108,155,255,.25);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 46px);pointer-events:none}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--ac2);background:rgba(47,107,255,.14);border:1px solid rgba(47,107,255,.4);padding:4px 10px;border-radius:999px}
+.hero h1{font-size:30px;line-height:1.15;margin:10px 0 8px;letter-spacing:.3px}
+.hero p{color:#c4ccd8;margin:0 0 18px;max-width:560px;font-size:16px}
+.hero .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;position:relative;z-index:1}
+.hero .row button{padding:12px 22px;font-size:15px}
+.hero .art{position:relative;z-index:1;width:260px;height:180px;display:grid;place-items:center}
+.hero .art .ico{width:140px;height:140px;border-radius:32px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transform:rotate(-6deg)}
+.hero .art::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(108,155,255,.35),transparent 65%)}
+.hero .st{position:relative;z-index:1;margin-top:10px;color:var(--mut);font-size:13px}
+
+h2{font-size:15px;font-weight:600;color:#c4ccd8;margin:24px 2px 12px;display:flex;align-items:center;gap:10px}
+h2 small{color:var(--mut2);font-weight:400}
+
+/* cartões */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.3);transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(108,155,255,.35);transform:translateY(-2px)}
+.top{display:flex;gap:14px;align-items:center}
+.ico{width:62px;height:62px;border-radius:15px;overflow:hidden;flex:none;background:#1b2430}
+.ico img,.ico svg{width:100%;height:100%;display:block}
+.top b{display:block;font-size:16.5px;line-height:1.25}
+.top span{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.desc{color:#b7c1ce;font-size:13.5px;margin:0}
+.state{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.dot{width:8px;height:8px;border-radius:50%;background:#56606d;flex:none}
+.state.ok .dot{background:#2ebd6e;box-shadow:0 0 8px #2ebd6e}.state.up .dot{background:var(--warn);box-shadow:0 0 8px var(--warn)}
+.state.up{color:#ffd36b}
+.acts{display:flex;gap:8px;align-items:center;margin-top:auto}
+.acts .main{flex:1;padding:11px 14px}
+.more{position:relative}
+.menu{display:none;position:absolute;right:0;bottom:46px;min-width:170px;background:#1b2430;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.5);z-index:5}
+.menu.on{display:block}.menu button{display:block;width:100%;text-align:left;background:transparent;padding:9px 12px;font-weight:500}
+.menu button:hover{background:#2b3542}.menu button.del{color:#ff8a8a}
+.prog{display:none;flex-direction:column;gap:6px}.card.busy .prog{display:flex}.card.busy .acts .main,.card.busy .more{display:none}
+.bar{height:8px;border-radius:99px;background:#0d131a;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s}
+.bar.ind i{width:35%;animation:ind 1.2s ease-in-out infinite}@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.prog .l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.prog .l a{color:#ff8a8a;cursor:pointer}
+
+/* rodapé */
+footer{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;padding:14px 28px;border-top:1px solid var(--line);color:var(--mut2);font-size:12.5px}
+footer a{color:#aab4c2;cursor:pointer;text-decoration:none}footer a:hover{color:#fff}
+footer .sp{flex:1}
+
+/* aviso */
+#toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(560px,90vw);padding:12px 18px;border-radius:12px;background:#1b2430;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.5);transition:.25s;font-size:14px}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:rgba(255,80,80,.55)}#toast.ok{border-color:rgba(46,180,110,.55)}
+.empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed rgba(255,255,255,.12);border-radius:18px}
+
+@media (max-width:900px){.hero{grid-template-columns:1fr}.hero .art{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="lg" id="logo"></div>
+  <div class="brand"><b>LHDF<i>Launcher</i></b><span>Todos os programas LHDF num só lugar</span></div>
+  <div class="sp"></div>
+  <div class="pill" id="upd"><span id="updTx">Nova versão do Launcher</span><button class="warn" id="updBt">Atualizar</button></div>
+  <button class="ib" id="reload" title="Atualizar lista"><svg viewBox="0 0 24 24" fill="none" stroke="#d5e2f0" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+</header>
+
+<main><div class="wrap">
+  <section class="hero" id="hero"></section>
+  <h2>Seus programas <small id="sub"></small></h2>
+  <div class="grid" id="grid"></div>
+</div></main>
+
+<footer>
+  <span>© 2026 Luis Henrique da Fonseca (LHDF)</span>
+  <a data-link="https://wa.me/5511930557869">WhatsApp (11) 93055-7869</a>
+  <a data-link="https://www.instagram.com/lhdfmapadepalco3d">Instagram @lhdfmapadepalco3d</a>
+  <a data-link="mailto">lhdfmapadepalco3d@gmail.com</a>
+  <span class="sp"></span>
+  <span id="ver"></span>
+</footer>
+<div id="toast"></div>
+
+<script>
+"use strict";
+// ---------- ícones ----------
+const ICONS = {
+  launcher: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26364a"/><stop offset="1" stop-color="#0e151d"/></linearGradient><linearGradient id="la" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset="1" stop-color="#2f6fed"/></linearGradient></defs><rect width="64" height="64" fill="url(#lb)"/><rect x="12" y="12" width="18" height="18" rx="4.5" fill="url(#la)"/><path d="M18.5 16.5 L26 21 L18.5 25.5 Z" fill="#fff"/><rect x="34" y="12" width="18" height="18" rx="4.5" fill="#dbe7f6" fill-opacity=".16" stroke="#eaf2ff" stroke-opacity=".55" stroke-width="2"/><rect x="12" y="34" width="18" height="18" rx="4.5" fill="#dbe7f6" fill-opacity=".16" stroke="#eaf2ff" stroke-opacity=".55" stroke-width="2"/><rect x="34" y="34" width="18" height="18" rx="4.5" fill="#dbe7f6" fill-opacity=".16" stroke="#eaf2ff" stroke-opacity=".55" stroke-width="2"/><path d="M43 39 V47 M39.5 43.5 L43 47 L46.5 43.5" stroke="#9cc3ff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  "mapa-de-palco-3d": `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26364a"/><stop offset="1" stop-color="#0e151d"/></linearGradient><linearGradient id="ml" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fb0ff"/><stop offset="1" stop-color="#2f6fed"/></linearGradient><linearGradient id="mm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc3ff" stop-opacity=".55"/><stop offset="1" stop-color="#9cc3ff" stop-opacity="0"/></linearGradient></defs><rect width="64" height="64" fill="url(#mb)"/><g transform="translate(32 33) scale(.86) translate(-32 -31.5)"><path d="M15 21 L9 52 H25 Z" fill="url(#mm)"/><path d="M49 21 L39 52 H55 Z" fill="url(#mm)"/><rect x="15" y="11" width="34" height="11" rx="2.5" fill="url(#ml)"/><path d="M15 16.5 H49 M23.5 11 V22 M32 11 V22 M40.5 11 V22" stroke="#cfe0ff" stroke-opacity=".45" stroke-width="1"/><path d="M19 34 H45 L52 51 H12 Z" fill="#dbe7f6" fill-opacity=".14" stroke="#eaf2ff" stroke-width="3" stroke-linejoin="round"/><path d="M12 51 H52" stroke="#eaf2ff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="42.5" r="2.6" fill="#4c86f2"/></g></svg>`,
+  "ambiente-dj": `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2548"/><stop offset="1" stop-color="#0f0e1d"/></linearGradient><linearGradient id="aa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b48cff"/><stop offset="1" stop-color="#5b6cff"/></linearGradient></defs><rect width="64" height="64" fill="url(#ab)"/><circle cx="32" cy="36" r="13" fill="none" stroke="#eaf2ff" stroke-opacity=".8" stroke-width="2.5"/><circle cx="32" cy="36" r="7" fill="none" stroke="url(#aa)" stroke-width="2.5"/><circle cx="32" cy="36" r="2.2" fill="#eaf2ff"/><path d="M13 36 V30 A19 19 0 0 1 51 30 V36" fill="none" stroke="url(#aa)" stroke-width="3.5" stroke-linecap="round"/><rect x="9" y="33" width="7" height="13" rx="3" fill="url(#aa)"/><rect x="48" y="33" width="7" height="13" rx="3" fill="url(#aa)"/></svg>`,
+  cff: `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4fd8"/><stop offset="1" stop-color="#0b2a7a"/></linearGradient></defs><rect width="64" height="64" fill="url(#cb)"/><rect x="11" y="13" width="42" height="34" rx="6" fill="#fff" fill-opacity=".14" stroke="#eaf2ff" stroke-opacity=".7" stroke-width="2"/><path d="M11 22 H53" stroke="#eaf2ff" stroke-opacity=".7" stroke-width="2"/><path d="M20 10 V16 M44 10 V16" stroke="#eaf2ff" stroke-width="2.6" stroke-linecap="round"/><text x="32" y="40" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="800" font-size="14" fill="#fff" letter-spacing="1">CFF</text><text x="32" y="56" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="6.5" fill="#bcd3ff" letter-spacing=".6">by LHDF</text></svg>`
+};
+function iconOf(p) {
+  if (ICONS[p.id]) return ICONS[p.id];
+  if (p.icone && /^https:\/\//.test(p.icone)) return `<img alt="" src="${esc(p.icone)}">`;
+  return ICONS.launcher;
+}
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+document.getElementById("logo").innerHTML = ICONS.launcher;
+
+// ---------- ponte (no navegador comum entra em modo demonstração) ----------
+const api = window.lhdf || demoApi();
+let CAT = { programas: [] }, ST = {}, INFO = { plataforma: "win32" };
+const busy = {};
+
+function cmpVer(a, b) {
+  const pa = String(a || "0").split(/[.-]/).map(n => parseInt(n, 10) || 0), pb = String(b || "0").split(/[.-]/).map(n => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d > 0 ? 1 : -1; }
+  return 0;
+}
+function hasLink(p) {
+  if (INFO.plataforma === "darwin") return !!(p.mac && (p.mac.arm64 || p.mac.x64));
+  if (INFO.plataforma === "win32") return !!(p.windows && p.windows.download);
+  return false;
+}
+function stateOf(p) {
+  const s = ST[p.id] || {};
+  if (!s.instalado) return hasLink(p) ? { k: "none", tx: "Não instalado", bt: "Instalar", cls: "pri" } : { k: "soon", tx: "Em breve para o seu sistema", bt: "Em breve", cls: "", dis: true };
+  if (p.versao && s.versao && cmpVer(p.versao, s.versao) > 0 && hasLink(p))
+    return { k: "up", tx: `Atualização disponível: v${s.versao} → v${p.versao}`, bt: "Atualizar", cls: "warn" };
+  return { k: "ok", tx: "Instalado" + (s.versao ? ` · v${s.versao}` : ""), bt: "Abrir", cls: "grn" };
+}
+
+// ---------- tela ----------
+function render() {
+  const progs = CAT.programas || [];
+  const feat = progs.find(p => p.destaque) || progs[0];
+  const hero = $("hero");
+  if (feat) {
+    const s = stateOf(feat);
+    hero.style.display = "";
+    hero.innerHTML = `<div><span class="tag">Destaque</span><h1>${esc(feat.nome)}</h1><p>${esc(feat.descricao || feat.resumo)}</p>
+      <div class="row"><button class="${s.cls || "pri"}" data-act="main" data-id="${esc(feat.id)}" ${s.dis ? "disabled" : ""}>${s.bt}</button>
+      ${feat.site ? `<button class="ghost" data-site="${esc(feat.site)}">Saiba mais</button>` : ""}</div>
+      <div class="st">${esc(s.tx)}</div></div><div class="art"><div class="ico">${iconOf(feat)}</div></div>`;
+  } else hero.style.display = "none";
+
+  const nInst = progs.filter(p => (ST[p.id] || {}).instalado).length;
+  $("sub").textContent = progs.length ? `· ${nInst} de ${progs.length} instalados` : "";
+  const grid = $("grid");
+  if (!progs.length) { grid.innerHTML = `<div class="empty">Não foi possível carregar a lista de programas. Confira a internet e clique em atualizar.</div>`; return; }
+  grid.innerHTML = progs.map(p => {
+    const s = stateOf(p), inst = (ST[p.id] || {}).instalado;
+    return `<div class="card${busy[p.id] ? " busy" : ""}" data-card="${esc(p.id)}">
+      <div class="top"><div class="ico">${iconOf(p)}</div><div><b>${esc(p.nome)}</b><span>${esc(p.resumo || "")}</span></div></div>
+      <p class="desc">${esc(p.descricao || "")}</p>
+      <div class="state ${s.k}"><i class="dot"></i>${esc(s.tx)}</div>
+      <div class="prog"><div class="bar"><i></i></div><div class="l"><span class="pt">Preparando…</span><a data-act="cancel" data-id="${esc(p.id)}">Cancelar</a></div></div>
+      <div class="acts"><button class="main ${s.cls}" data-act="main" data-id="${esc(p.id)}" ${s.dis ? "disabled" : ""}>${s.bt}</button>
+        ${inst || p.site ? `<div class="more"><button class="ib" data-act="menu" title="Mais opções"><svg viewBox="0 0 24 24" fill="#d5e2f0"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+          <div class="menu">${p.site ? `<button data-site="${esc(p.site)}">Saiba mais</button>` : ""}
+          ${inst && hasLink(p) ? `<button data-act="reinstall" data-id="${esc(p.id)}">Reinstalar</button>` : ""}
+          ${inst ? `<button class="del" data-act="uninstall" data-id="${esc(p.id)}">Desinstalar</button>` : ""}</div></div>` : ""}
+      </div></div>`;
+  }).join("");
+  for (const id in busy) paintProgress(busy[id]);
+
+  const l = CAT.launcher || {};
+  const lHas = INFO.plataforma === "darwin" ? (l.mac && (l.mac.arm64 || l.mac.x64)) : (l.windows && l.windows.download);
+  const needUpd = l.versao && INFO.versao && cmpVer(l.versao, INFO.versao) > 0 && lHas;
+  $("upd").classList.toggle("on", !!needUpd);
+  if (needUpd) $("updTx").textContent = `Launcher v${l.versao} disponível`;
+}
+
+function paintProgress(p) {
+  const card = document.querySelector(`[data-card="${CSS.escape(p.id)}"]`);
+  if (!card) return;
+  const bar = card.querySelector(".bar"), fill = bar.querySelector("i"), tx = card.querySelector(".pt");
+  if (p.fase === "instalando") {
+    bar.classList.add("ind"); fill.style.width = "";
+    tx.textContent = INFO.plataforma === "win32" ? "Instalando… siga o instalador se ele abrir" : "Instalando…";
+    card.querySelector('[data-act="cancel"]').style.display = "none";
+  } else if (p.total) {
+    bar.classList.remove("ind"); fill.style.width = Math.min(100, p.got / p.total * 100).toFixed(1) + "%";
+    tx.textContent = `Baixando… ${mb(p.got)} de ${mb(p.total)} MB`;
+  } else {
+    bar.classList.add("ind"); tx.textContent = p.got ? `Baixando… ${mb(p.got)} MB` : "Conectando…";
+  }
+}
+const mb = b => (b / 1048576).toFixed(1).replace(".", ",");
+
+let toastT;
+function toast(msg, kind) {
+  const t = $("toast"); t.textContent = msg; t.className = "on " + (kind || "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = "", 4200);
+}
+
+async function refresh(full) {
+  const rb = $("reload"); rb.classList.add("spin");
+  try {
+    if (full) {
+      const r = await api.catalogo();
+      CAT = r.catalogo || { programas: [] };
+      if (r.origem !== "internet" && r.origem !== "demo") toast("Sem internet: mostrando a última lista salva.");
+    }
+    ST = await api.status();
+  } catch (e) { toast("Não foi possível atualizar a lista.", "bad"); }
+  rb.classList.remove("spin");
+  render();
+}
+
+async function install(id) {
+  const p = id === "launcher" ? { id, nome: "LHDF Launcher" } : (CAT.programas || []).find(x => x.id === id);
+  busy[id] = { id, fase: "baixando", got: 0, total: 0 }; render();
+  const r = await api.instalar(id);
+  delete busy[id];
+  if (r.ok) toast(r.modo === "manual" ? `Abrimos o instalador: arraste o ${p.nome} para a pasta Aplicativos.` : `${p.nome} pronto para usar!`, "ok");
+  else if (!r.cancelado) toast(r.erro || "Falha na instalação.", "bad");
+  await refresh(false);
+}
+
+document.addEventListener("click", async e => {
+  const site = e.target.closest("[data-site]");
+  if (site) { api.link(site.dataset.site); return; }
+  const ln = e.target.closest("[data-link]");
+  if (ln) { api.link(ln.dataset.link === "mailto" ? "https://mail.google.com/mail/?view=cm&to=lhdfmapadepalco3d@gmail.com" : ln.dataset.link); return; }
+  const b = e.target.closest("[data-act]");
+  document.querySelectorAll(".menu.on").forEach(m => { if (!b || b.dataset.act !== "menu" || m !== b.nextElementSibling) m.classList.remove("on"); });
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === "menu") { b.nextElementSibling.classList.toggle("on"); return; }
+  if (act === "cancel") { api.cancelar(id); return; }
+  const p = (CAT.programas || []).find(x => x.id === id);
+  if (!p) return;
+  if (act === "main") {
+    const s = stateOf(p);
+    if (s.k === "ok") { const r = await api.abrir(id); if (!r.ok) toast(r.erro, "bad"); else toast(`Abrindo ${p.nome}…`); }
+    else install(id);
+  } else if (act === "reinstall") install(id);
+  else if (act === "uninstall") {
+    if (!confirm(`Desinstalar o ${p.nome} deste computador?`)) return;
+    const r = await api.desinstalar(id);
+    if (!r.ok) toast(r.erro, "bad");
+    await refresh(false);
+  }
+});
+$("reload").onclick = () => refresh(true);
+$("updBt").onclick = () => { $("upd").classList.remove("on"); toast("Baixando a nova versão do Launcher… ele vai reabrir sozinho."); api.instalar("launcher").then(r => { if (!r.ok && !r.cancelado) toast(r.erro, "bad"); }); };
+api.onProgresso(p => {
+  if (p.fase === "fim") return;
+  if (busy[p.id]) { busy[p.id] = p; paintProgress(p); }
+});
+window.addEventListener("focus", () => refresh(false));
+
+(async () => {
+  INFO = await api.info();
+  $("ver").textContent = `Launcher v${INFO.versao}`;
+  refresh(true);
+})();
+
+// ---------- demonstração fora do programa ----------
+function demoApi() {
+  const cat = { launcher: { versao: "1.0.0" }, programas: [
+    { id: "mapa-de-palco-3d", nome: "LHDF Mapa de Palco 3D", resumo: "Stage plot em 3D: som, luz, LED e box truss", descricao: "Monte o palco em 3D com som, luz, LED, box truss e público, e gere rider técnico, lista de canais e vídeos para o cliente.", versao: "1.9.0", destaque: true, site: "https://www.instagram.com/lhdfmapadepalco3d", windows: { download: "x" } },
+    { id: "ambiente-dj", nome: "Ambiente DJ", resumo: "Mixer de dois canais para música ambiente", descricao: "Controle Spotify e YouTube Music lado a lado, com fade in e fade out suaves para a música ambiente do evento.", versao: "1.0.0", windows: { download: "x" } },
+    { id: "cff", nome: "CFF — Controle Financeiro para Freelancers", resumo: "Almoço, janta, transporte e trabalho no calendário", descricao: "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 dias pronta para mandar no WhatsApp.", versao: "1.0.0", windows: { download: "x" } }
+  ] };
+  const st = { "mapa-de-palco-3d": { instalado: true, versao: "1.8.0" }, "ambiente-dj": { instalado: true, versao: "1.0.0" }, cff: { instalado: false } };
+  let prog = null;
+  return {
+    catalogo: async () => ({ catalogo: cat, origem: "demo" }), status: async () => st,
+    info: async () => ({ versao: "1.0.0", plataforma: "win32" }),
+    instalar: id => new Promise(res => { let got = 0; const tot = 98e6; const t = setInterval(() => { got += 7e6; if (got >= tot) { clearInterval(t); prog && prog({ id, fase: "instalando" }); setTimeout(() => { st[id] = { instalado: true, versao: (cat.programas.find(p => p.id === id) || {}).versao }; res({ ok: true }); }, 1200); } else prog && prog({ id, fase: "baixando", got, total: tot }); }, 120); }),
+    cancelar() {}, abrir: async () => ({ ok: true }), desinstalar: async id => { st[id] = { instalado: false }; return { ok: true }; },
+    link() {}, onProgresso: f => { prog = f; }
+  };
+}
+</script>
+</body>
+</html>

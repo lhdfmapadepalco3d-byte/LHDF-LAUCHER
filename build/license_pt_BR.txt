@@ -1,0 +1,51 @@
+TERMOS DE USO
+
+LHDF Launcher (com.lhdf.launcher) · Desenvolvedor: Luis Henrique da Fonseca (LHDF) · Vigente desde 18 de dezembro de 2026
+
+1. Aceitação
+
+Ao instalar ou usar o LHDF Launcher ("launcher"), você concorda com estes termos. Se não concordar, não use o launcher.
+
+2. O que o launcher faz
+
+O launcher reúne os programas da LHDF num só lugar: mostra os programas disponíveis, baixa, instala, atualiza, abre e desinstala cada um deles no seu computador. Cada programa instalado pelo launcher tem os seus próprios termos de uso e a sua própria ativação, que continuam valendo.
+
+3. Licença de uso
+
+O launcher é gratuito. Você recebe uma licença pessoal, não exclusiva e intransferível para usá-lo. Não é permitido copiar, modificar, descompilar, revender ou redistribuir o launcher, no todo ou em parte, sem autorização por escrito do autor.
+
+4. Internet e downloads
+
+Para listar e baixar os programas, o launcher acessa a internet (GitHub e Google Drive). Os arquivos baixados ficam numa pasta temporária do seu computador e servem só para a instalação.
+
+5. Garantia
+
+O launcher é fornecido "no estado em que se encontra". Trabalhamos para que funcione bem, mas não garantimos que estará livre de erros ou que atenderá a todas as necessidades.
+
+6. Limitação de responsabilidade
+
+Na medida permitida pela lei, o desenvolvedor não responde por perdas indiretas, lucros cessantes ou perda de dados decorrentes do uso ou da impossibilidade de uso do launcher. Nada nestes termos limita direitos garantidos ao consumidor pela legislação brasileira.
+
+7. Privacidade
+
+O launcher não coleta nem envia dados pessoais. Ele só consulta a lista de programas e baixa os instaladores.
+
+8. Marcas
+
+LHDF, Ambiente DJ, CFF e os logotipos dos programas pertencem a Luis Henrique da Fonseca.
+
+9. Alterações
+
+Estes termos podem ser atualizados. Continuar usando o launcher depois disso significa aceitar a nova versão.
+
+10. Lei aplicável
+
+Estes termos seguem as leis da República Federativa do Brasil.
+
+Contato
+
+lhdfmapadepalco3d@gmail.com · WhatsApp (11) 93055-7869
+------------------------------------------------------------
+COMPONENTES DE TERCEIROS
+Este programa usa o Electron (licença MIT), sem alteração. O restante
+do programa é proprietário do LHDF.
