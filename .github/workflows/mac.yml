@@ -1,0 +1,56 @@
+# Gera o LHDF Launcher para Mac (.dmg) num Mac da nuvem do GitHub.
+# Como usar: aba "Actions" › "Gerar versão Mac" › "Run workflow". No fim, baixe os arquivos em "Artifacts".
+name: Gerar versão Mac
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Gerar .dmg (Apple chip M e Intel)
+        env:
+          # Opcional — só depois de ter a conta Apple Developer. Sem eles, sai com assinatura ad-hoc.
+          CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            npx electron-builder --mac dmg zip --arm64 --x64 --publish never -c.mac.notarize=true
+          else
+            unset CSC_LINK CSC_KEY_PASSWORD
+            export CSC_IDENTITY_AUTO_DISCOVERY=false
+            npx electron-builder --mac dmg zip --arm64 --x64 --publish never -c.mac.identity=null
+          fi
+      - name: Conferir a assinatura
+        run: |
+          for a in dist/mac*/*.app; do codesign --verify --deep --strict "$a" && echo "OK: $a"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LHDF-Launcher-Mac
+          path: |
+            dist/*.dmg
+            dist/*.zip
+          retention-days: 30
+      # ao criar uma tag v1.2.3, anexa os instaladores na página de Releases (link público para baixar)
+      - name: Publicar em Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: LHDF Launcher ${{ github.ref_name }}
+          files: |
+            dist/*.dmg
+            dist/*.zip
