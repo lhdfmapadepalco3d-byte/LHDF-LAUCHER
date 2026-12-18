@@ -77,10 +77,8 @@ O nome do arquivo precisa ter o **nome do programa** (campo `arquivo`) e a **ver
 ## Gerar o launcher (instalador)
 
 **Versão nova para baixar:** aumente `version` no `package.json` (e `launcher.versao` no `catalogo.json`)
-e crie uma tag `v` + versão (ex.: `v1.0.1`) em **Releases › Draft a new release**. O GitHub gera o
-Windows e o Mac e coloca os instaladores na página de Releases sozinho.
-
-Só para testar, sem publicar:
+e rode os dois workflows abaixo. O GitHub gera o Windows e o Mac e coloca os instaladores na página
+de Releases sozinho, com o nome `v` + versão.
 
 - **Windows (.exe):** aba **Actions** › **Gerar versão Windows** › **Run workflow** › baixar em **Artifacts**.
 - **Mac (.dmg):** aba **Actions** › **Gerar versão Mac** › **Run workflow** › baixar em **Artifacts**.
