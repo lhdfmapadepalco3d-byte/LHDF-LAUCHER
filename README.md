@@ -17,8 +17,25 @@ A ativação por chave continua dentro de cada programa; o launcher não vende n
 - Para mudar a lista, os textos, as versões ou os links, **edite o `catalogo.json` aqui no GitHub**
   (ícone de lápis › Commit). Os clientes veem a mudança na próxima vez que abrirem o launcher.
   Não precisa gerar um launcher novo para isso.
-- Os instaladores ficam no **Google Drive**. No catálogo, basta colar o link de compartilhamento
-  ("Qualquer pessoa com o link"), do jeito que o Drive entrega.
+- Os instaladores ficam na **pasta do Google Drive** indicada em `pastaDrive` no catálogo. O launcher
+  lê a pasta sozinho e pega, de cada programa, o instalador **mais novo** pelo nome do arquivo.
+  A pasta precisa estar compartilhada como **"Qualquer pessoa com o link"**.
+
+### Como nomear os instaladores na pasta
+
+O nome do arquivo precisa ter o **nome do programa** (campo `arquivo`) e a **versão**:
+
+| Programa | Exemplo de nome |
+|---|---|
+| LHDF Mapa de Palco 3D | `LHDF-Mapa-de-Palco-3D-Instalador-1.9.0.exe` · `LHDF-Mapa-de-Palco-3D-1.9.0-Mac-arm64.dmg` · `...-Mac-x64.dmg` |
+| Ambiente DJ | `Ambiente-DJ-Instalador-1.2.0.exe` · `Ambiente-DJ-1.2.0-Mac-arm64.dmg` |
+| CFF | `CFF-Instalador-1.0.0.exe` |
+| LHDF Launcher | `LHDF-Launcher-Instalador-1.0.1.exe` |
+
+- Windows: arquivo `.exe` (o de 32 bits, com "32bits" no nome, é ignorado).
+- Mac: `.dmg` com `arm64` no nome (chip Apple) e `x64` (Intel). Um `.dmg` só, sem isso no nome, serve para os dois.
+- Maiúsculas, espaços e traços não importam. Outros arquivos da pasta (como `atualizacao.json`) são ignorados.
+- Se quiser forçar um arquivo específico, cole o link dele em `windows.download` ou `mac.arm64` / `mac.x64`: o link escrito no catálogo tem prioridade sobre a pasta.
 
 > O launcher lê o catálogo direto deste repositório, então ele precisa continuar **público**.
 > Se um dia ficar privado, troque `CATALOG_URL` no `main.js` por um link público do `catalogo.json`.
@@ -27,25 +44,26 @@ A ativação por chave continua dentro de cada programa; o launcher não vende n
 
 | Campo | Para que serve |
 |---|---|
+| `pastaDrive` | Link da pasta do Google Drive com os instaladores. |
+| `arquivo` | Parte do nome do arquivo que identifica o programa na pasta (ex.: `Mapa de Palco 3D`). |
 | `launcher.versao` | Versão mais nova do próprio launcher. Se for maior que a instalada, aparece "Atualizar" no topo. |
 | `launcher.windows.download`, `launcher.mac.arm64` / `x64` | Links do instalador do launcher. |
 | `id` | Identificador fixo (`mapa-de-palco-3d`, `ambiente-dj`, `cff`). Programa novo: um nome simples, sem espaço. |
 | `nome`, `resumo`, `descricao` | Textos do cartão. |
-| `versao` | Versão mais nova publicada. Se for maior que a instalada no PC do cliente, aparece "Atualizar". |
+| `versao` | Versão mais nova publicada. Pode ficar vazio: o launcher usa a versão do nome do arquivo na pasta. Se for maior que a instalada, aparece "Atualizar". |
 | `destaque` | `true` no programa que aparece no banner grande. |
 | `site` | Link do botão "Saiba mais" (Instagram, site…). Vazio = sem botão. |
 | `icone` | Só para programa novo: link `https://` de uma imagem quadrada. |
 | `windows.nomeInstalado` | Nome exato que aparece em Configurações › Aplicativos. É assim que o launcher sabe se está instalado. |
-| `windows.download` | Link do `.exe` no Google Drive. Vazio = cartão mostra "Em breve". |
+| `windows.download` | Opcional: link de um `.exe` específico. Vazio = usa o mais novo da pasta; sem nada na pasta, o cartão mostra "Em breve". |
 | `windows.atualizarSilencioso` | `true` = na atualização, o instalador roda sozinho (`/S`), sem telas. |
 | `mac.app` | Nome do app na pasta Aplicativos (ex.: `Ambiente DJ.app`). |
-| `mac.arm64`, `mac.x64` | Links do `.dmg` (chip Apple e Intel). |
+| `mac.arm64`, `mac.x64` | Opcional: links de `.dmg` específicos (chip Apple e Intel). Vazio = usa a pasta. |
 
 ## Publicar uma versão nova de um programa
 
-1. Suba o instalador novo na pasta do Google Drive e copie o link de compartilhamento.
-2. No `catalogo.json`, troque o link e aumente a `versao` do programa.
-3. Pronto: quem tem a versão antiga vê "Atualizar" no launcher.
+1. Suba o instalador novo na pasta do Google Drive, com a versão no nome (veja acima).
+2. Pronto: quem tem a versão antiga vê "Atualizar" no launcher. Não precisa mexer no catálogo.
 
 ## Gerar o launcher (instalador)
 

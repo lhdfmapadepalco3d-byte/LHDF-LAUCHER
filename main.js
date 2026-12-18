@@ -89,6 +89,73 @@ function directUrl(link) {
   return /^https:\/\//i.test(s) ? s : "";
 }
 
+// ---------- pasta do Google Drive ----------
+// Lê a pasta pública (link "Qualquer pessoa com o link") e devolve [{id, nome}] dos arquivos.
+function folderId(link) {
+  const m = String(link || "").match(/\/folders\/([\w-]{10,})/) || String(link || "").match(/[?&]id=([\w-]{10,})/);
+  return m ? m[1] : "";
+}
+async function listFolder(link) {
+  const id = folderId(link);
+  if (!id) return [];
+  const r = await fetchWithTimeout(`https://drive.google.com/embeddedfolderview?id=${id}#list`, 10000, { cache: "no-store" });
+  if (!r.ok) return [];
+  const html = await r.text();
+  const files = [];
+  for (const part of html.split(/class="flip-entry"/).slice(1)) {
+    const fid = (part.match(/\/file\/d\/([\w-]{10,})/) || part.match(/id="entry-([\w-]{10,})"/) || [])[1];
+    const nome = ((part.match(/class="flip-entry-title"[^>]*>([^<]+)</) || [])[1] || "")
+      .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
+    if (fid && nome) files.push({ id: fid, nome });
+  }
+  return files;
+}
+const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const verOf = nome => (String(nome).match(/(\d+\.\d+(?:\.\d+)?)/) || [])[1] || "";
+// Escolhe na pasta o instalador mais novo de um programa (pelo nome do arquivo).
+function pickFile(files, padrao, ext, filtro) {
+  const p = norm(padrao);
+  const ok = files.filter(f => norm(f.nome).includes(p) && f.nome.toLowerCase().endsWith(ext) && (!filtro || filtro(f.nome.toLowerCase())));
+  ok.sort((a, b) => cmpVer(verOf(b.nome), verOf(a.nome)));
+  return ok[0] || null;
+}
+const driveLink = f => `https://drive.google.com/file/d/${f.id}/view`;
+function fillFromFolder(prog, files) {
+  const padrao = prog.arquivo || prog.nome;
+  const w = prog.windows = prog.windows || {};
+  const m = prog.mac = prog.mac || {};
+  const found = [];
+  if (!w.download) {
+    const f = pickFile(files, padrao, ".exe", n => !/32\s*-?bits?|ia32/.test(n));
+    if (f) { w.download = driveLink(f); found.push(f); }
+  }
+  const dmgs = n => /\.dmg$/.test(n);
+  if (!m.arm64) {
+    const f = pickFile(files, padrao, ".dmg", n => dmgs(n) && /arm64|apple|m1|silicon/.test(n)) ||
+      pickFile(files, padrao, ".dmg", n => !/x64|intel/.test(n));
+    if (f) { m.arm64 = driveLink(f); found.push(f); }
+  }
+  if (!m.x64) {
+    const f = pickFile(files, padrao, ".dmg", n => /x64|intel/.test(n)) ||
+      pickFile(files, padrao, ".dmg", n => !/arm64|apple|silicon/.test(n));
+    if (f) { m.x64 = driveLink(f); found.push(f); }
+  }
+  // a versão do arquivo mais novo vale se o catálogo não tiver uma maior
+  for (const f of found) { const v = verOf(f.nome); if (v && cmpVer(v, prog.versao) > 0) prog.versao = v; }
+}
+async function applyFolder(c) {
+  if (!c.pastaDrive) return;
+  let files = [];
+  try { files = await listFolder(c.pastaDrive); } catch (e) {}
+  if (!files.length) return;
+  for (const p of c.programas || []) fillFromFolder(p, files);
+  if (c.launcher) {
+    const l = { arquivo: c.launcher.arquivo || "LHDF Launcher", versao: c.launcher.versao, windows: c.launcher.windows, mac: c.launcher.mac };
+    fillFromFolder(l, files);
+    Object.assign(c.launcher, { versao: l.versao, windows: l.windows, mac: l.mac });
+  }
+}
+
 // ---------- catálogo ----------
 function validCatalog(c) {
   return c && Array.isArray(c.programas) && c.programas.every(p => p && p.id && p.nome);
@@ -101,6 +168,7 @@ async function loadCatalog() {
       const c = JSON.parse(await r.text());
       if (validCatalog(c)) {
         try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(c)); } catch (e) {}
+        await applyFolder(c);
         catalog = c;
         return { catalogo: c, origem: "internet" };
       }
@@ -109,7 +177,7 @@ async function loadCatalog() {
   for (const [f, origem] of [[cacheFile, "salvo"], [path.join(__dirname, "catalogo.json"), "padrao"]]) {
     try {
       const c = JSON.parse(fs.readFileSync(f, "utf8"));
-      if (validCatalog(c)) { catalog = c; return { catalogo: c, origem }; }
+      if (validCatalog(c)) { await applyFolder(c); catalog = c; return { catalogo: c, origem }; }
     } catch (e) {}
   }
   catalog = { programas: [] };
