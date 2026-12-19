@@ -1,6 +1,6 @@
 {
   "name": "lhdf-launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "LHDF Launcher — todos os programas LHDF num só lugar",
   "main": "main.js",
   "scripts": {
