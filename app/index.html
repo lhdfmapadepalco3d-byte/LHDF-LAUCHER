@@ -31,6 +31,7 @@ header .sp{flex:1}
 
 main{flex:1;overflow:auto;padding:20px 28px 16px}
 .wrap{max-width:1120px;margin:0 auto}
+.welcome{margin:0 2px 16px;font-size:24px;font-weight:700;letter-spacing:.3px;color:#fff}
 
 /* destaque */
 .hero{position:relative;display:grid;grid-template-columns:1fr 260px;gap:24px;align-items:center;padding:24px 34px;border-radius:22px;overflow:hidden;
@@ -82,6 +83,9 @@ footer a{color:#aab4c2;cursor:pointer;text-decoration:none}footer a:hover{color:
 footer .sp{flex:1}
 
 /* aviso */
+#dlg{position:fixed;inset:0;display:none;place-items:center;background:rgba(5,8,12,.6);backdrop-filter:blur(3px);z-index:20}#dlg.on{display:grid}
+#dlg>div{width:min(420px,90vw);background:#1b2430;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px;box-shadow:0 30px 70px rgba(0,0,0,.6)}
+#dlg p{margin:0 0 18px;font-size:15px}#dlg .row{display:flex;gap:10px;justify-content:flex-end}#dlg .del{background:#d64545}
 #toast{position:fixed;left:50%;bottom:64px;transform:translate(-50%,20px);opacity:0;pointer-events:none;max-width:min(560px,90vw);padding:12px 18px;border-radius:12px;background:#1b2430;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px rgba(0,0,0,.5);transition:.25s;font-size:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:rgba(255,80,80,.55)}#toast.ok{border-color:rgba(46,180,110,.55)}
 .empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed rgba(255,255,255,.12);border-radius:18px}
@@ -99,6 +103,7 @@ footer .sp{flex:1}
 </header>
 
 <main><div class="wrap">
+  <p class="welcome">Seja bem-vindo!</p>
   <section class="hero" id="hero"></section>
   <h2>Seus programas <small id="sub"></small></h2>
   <div class="grid" id="grid"></div>
@@ -113,6 +118,7 @@ footer .sp{flex:1}
   <span id="ver"></span>
 </footer>
 <div id="toast"></div>
+<div id="dlg"><div><p id="dlgTx"></p><div class="row"><button class="ghost" id="dlgNo">Cancelar</button><button class="del" id="dlgOk">Desinstalar</button></div></div></div>
 
 <script>
 "use strict";
@@ -213,6 +219,13 @@ function paintProgress(p) {
 }
 const mb = b => (b / 1048576).toFixed(1).replace(".", ",");
 
+function ask(msg) {
+  return new Promise(res => {
+    $("dlgTx").textContent = msg; $("dlg").classList.add("on");
+    const done = v => { $("dlg").classList.remove("on"); $("dlgOk").onclick = $("dlgNo").onclick = null; res(v); };
+    $("dlgOk").onclick = () => done(true); $("dlgNo").onclick = () => done(false);
+  });
+}
 let toastT;
 function toast(msg, kind) {
   const t = $("toast"); t.textContent = msg; t.className = "on " + (kind || "");
@@ -262,7 +275,7 @@ document.addEventListener("click", async e => {
     else install(id);
   } else if (act === "reinstall") install(id);
   else if (act === "uninstall") {
-    if (!confirm(`Desinstalar o ${p.nome} deste computador?`)) return;
+    if (!(await ask(`Desinstalar o ${p.nome} deste computador?`))) return;
     const r = await api.desinstalar(id);
     if (!r.ok) toast(r.erro, "bad");
     await refresh(false);
@@ -286,8 +299,8 @@ window.addEventListener("focus", () => refresh(false));
 function demoApi() {
   const cat = { launcher: { versao: "1.0.0" }, programas: [
     { id: "mapa-de-palco-3d", nome: "LHDF Mapa de Palco 3D", resumo: "Stage plot em 3D: som, luz, LED e box truss", descricao: "Monte o palco em 3D com som, luz, LED, box truss e público, e gere rider técnico, lista de canais e vídeos para o cliente.", versao: "1.9.0", destaque: true, site: "https://www.instagram.com/lhdfmapadepalco3d", windows: { download: "x" } },
-    { id: "ambiente-dj", nome: "Ambiente DJ", resumo: "Mixer de dois canais para música ambiente", descricao: "Controle Spotify e YouTube Music lado a lado, com fade in e fade out suaves para a música ambiente do evento.", versao: "1.0.0", windows: { download: "x" } },
-    { id: "cff", nome: "CFF — Controle Financeiro para Freelancers", resumo: "Almoço, janta, transporte e trabalho no calendário", descricao: "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 dias pronta para mandar no WhatsApp.", versao: "1.0.0", windows: { download: "x" } }
+    { id: "ambiente-dj", nome: "Ambiente DJ", resumo: "Mixer de dois canais para música ambiente", descricao: "Controle 2 players lado a lado, com fade in e fade out suaves para a música ambiente do evento!", versao: "1.0.0", windows: { download: "x" } },
+    { id: "cff", nome: "CFF — Controle Financeiro para Freelancers", resumo: "Almoço, janta, transporte e trabalho no calendário", descricao: "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 a 15 dias pronta para mandar no WhatsApp.", versao: "1.0.0", windows: { download: "x" } }
   ] };
   const st = { "mapa-de-palco-3d": { instalado: true, versao: "1.8.0" }, "ambiente-dj": { instalado: true, versao: "1.0.0" }, cff: { instalado: false } };
   let prog = null;

@@ -3,7 +3,7 @@
   "atualizado": "2026-12-18",
   "pastaDrive": "https://drive.google.com/drive/u/1/folders/1mVN1XGOcW9fOPdjuE7Kc3e9njgN6-8q4",
   "launcher": {
-    "versao": "1.0.0",
+    "versao": "1.0.1",
     "windows": {
       "download": ""
     },
@@ -38,7 +38,7 @@
       "id": "ambiente-dj",
       "nome": "Ambiente DJ",
       "resumo": "Mixer de dois canais para música ambiente",
-      "descricao": "Controle Spotify e YouTube Music lado a lado, com fade in e fade out suaves para a música ambiente do evento.",
+      "descricao": "Controle 2 players lado a lado, com fade in e fade out suaves para a música ambiente do evento!",
       "versao": "",
       "arquivo": "Ambiente DJ",
       "site": "",
@@ -57,7 +57,7 @@
       "id": "cff",
       "nome": "CFF — Controle Financeiro para Freelancers",
       "resumo": "Almoço, janta, transporte e trabalho no calendário",
-      "descricao": "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 dias pronta para mandar no WhatsApp.",
+      "descricao": "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 a 15 dias pronta para mandar no WhatsApp.",
       "versao": "",
       "arquivo": "CFF",
       "site": "",
