@@ -51,7 +51,7 @@ h2{font-size:15px;font-weight:600;color:#c4ccd8;margin:24px 2px 12px;display:fle
 h2 small{color:var(--mut2);font-weight:400}
 
 /* cartões */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}
 .card{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.3);transition:border-color .2s,transform .2s}
 .card:hover{border-color:rgba(108,155,255,.35);transform:translateY(-2px)}
 .top{display:flex;gap:14px;align-items:center}
@@ -91,6 +91,7 @@ footer .sp{flex:1}
 .empty{padding:40px;text-align:center;color:var(--mut);border:1px dashed rgba(255,255,255,.12);border-radius:18px}
 
 @media (max-width:900px){.hero{grid-template-columns:1fr}.hero .art{display:none}}
+@media (max-width:600px){header{padding:12px 14px;gap:10px}.brand b{font-size:18px}.brand span{display:none}main{padding:14px 14px 12px}.hero{padding:20px}.hero h1{font-size:24px}.welcome{font-size:20px}footer{padding:12px 14px}}
 </style>
 </head>
 <body>
@@ -118,6 +119,7 @@ footer .sp{flex:1}
   <span id="ver"></span>
 </footer>
 <div id="toast"></div>
+<script src="android.js"></script>
 <div id="dlg"><div><p id="dlgTx"></p><div class="row"><button class="ghost" id="dlgNo">Cancelar</button><button class="del" id="dlgOk">Desinstalar</button></div></div></div>
 
 <script>
@@ -149,6 +151,7 @@ function cmpVer(a, b) {
   return 0;
 }
 function hasLink(p) {
+  if (INFO.plataforma === "android") return !!(p.android && p.android.download);
   if (INFO.plataforma === "darwin") return !!(p.mac && (p.mac.arm64 || p.mac.x64));
   if (INFO.plataforma === "win32") return !!(p.windows && p.windows.download);
   return false;
@@ -196,7 +199,7 @@ function render() {
   for (const id in busy) paintProgress(busy[id]);
 
   const l = CAT.launcher || {};
-  const lHas = INFO.plataforma === "darwin" ? (l.mac && (l.mac.arm64 || l.mac.x64)) : (l.windows && l.windows.download);
+  const lHas = INFO.plataforma === "android" ? (l.android && l.android.download) : INFO.plataforma === "darwin" ? (l.mac && (l.mac.arm64 || l.mac.x64)) : (l.windows && l.windows.download);
   const needUpd = l.versao && INFO.versao && cmpVer(l.versao, INFO.versao) > 0 && lHas;
   $("upd").classList.toggle("on", !!needUpd);
   if (needUpd) $("updTx").textContent = `Launcher v${l.versao} disponível`;
@@ -208,7 +211,7 @@ function paintProgress(p) {
   const bar = card.querySelector(".bar"), fill = bar.querySelector("i"), tx = card.querySelector(".pt");
   if (p.fase === "instalando") {
     bar.classList.add("ind"); fill.style.width = "";
-    tx.textContent = INFO.plataforma === "win32" ? "Instalando… siga o instalador se ele abrir" : "Instalando…";
+    tx.textContent = INFO.plataforma === "win32" ? "Instalando… siga o instalador se ele abrir" : INFO.plataforma === "android" ? "Toque em Instalar na janela do Android" : "Instalando…";
     card.querySelector('[data-act="cancel"]').style.display = "none";
   } else if (p.total) {
     bar.classList.remove("ind"); fill.style.width = Math.min(100, p.got / p.total * 100).toFixed(1) + "%";
@@ -275,7 +278,7 @@ document.addEventListener("click", async e => {
     else install(id);
   } else if (act === "reinstall") install(id);
   else if (act === "uninstall") {
-    if (!(await ask(`Desinstalar o ${p.nome} deste computador?`))) return;
+    if (INFO.plataforma !== "android" && !(await ask(`Desinstalar o ${p.nome} deste computador?`))) return;
     const r = await api.desinstalar(id);
     if (!r.ok) toast(r.erro, "bad");
     await refresh(false);

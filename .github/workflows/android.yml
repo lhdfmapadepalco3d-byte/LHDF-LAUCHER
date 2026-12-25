@@ -1,0 +1,54 @@
+# Gera o APK do LHDF Launcher para Android.
+# Como usar: aba "Actions" › "Gerar versão Android" › Run workflow.
+name: Gerar versão Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [launcher-android]
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      # chave de assinatura guardada nos segredos do repositório (Settings › Secrets)
+      - name: Preparar chave de assinatura
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/lhdf.jks"
+            echo "LHDF_KEYSTORE=$RUNNER_TEMP/lhdf.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sem a chave ANDROID_KEYSTORE_B64: o APK sai com chave de teste e não atualiza por cima depois."
+          fi
+      - name: Gerar APK
+        env:
+          LHDF_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          gradle -p android assembleRelease --no-daemon
+          V=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/LHDF-Launcher-$V.apk"
+          echo "V=$V" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LHDF-Launcher-Android
+          path: dist/*.apk
+      # só a execução manual a partir do main publica em Releases
+      - name: Publicar em Releases
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.V }}
+          target_commitish: ${{ github.sha }}
+          name: LHDF Launcher ${{ env.V }}
+          files: dist/*.apk

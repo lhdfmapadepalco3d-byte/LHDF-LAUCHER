@@ -11,7 +11,12 @@
       "arm64": "",
       "x64": ""
     },
-    "arquivo": "LHDF Launcher"
+    "arquivo": "LHDF Launcher",
+    "android": {
+      "pacote": "br.com.lhdf.launcher",
+      "download": "",
+      "versao": ""
+    }
   },
   "programas": [
     {
@@ -32,6 +37,11 @@
         "app": "LHDF Mapa de Palco 3D.app",
         "arm64": "",
         "x64": ""
+      },
+      "android": {
+        "pacote": "br.com.lhdf.mapadepalco",
+        "download": "",
+        "versao": ""
       }
     },
     {
@@ -70,6 +80,11 @@
         "app": "CFF.app",
         "arm64": "",
         "x64": ""
+      },
+      "android": {
+        "pacote": "br.com.lhdf.cff",
+        "download": "",
+        "versao": ""
       }
     }
   ]
