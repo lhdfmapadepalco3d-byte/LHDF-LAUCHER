@@ -4,7 +4,8 @@ name: Gerar versão Android
 on:
   workflow_dispatch:
   push:
-    branches: [launcher-android]
+    branches: [main]
+    paths: ["app/**", "android/**", "capacitor.config.json", "package.json", ".github/workflows/android.yml"]
 permissions:
   contents: write
 jobs:
