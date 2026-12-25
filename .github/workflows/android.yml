@@ -23,9 +23,12 @@ jobs:
       - name: Preparar chave de assinatura
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/lhdf.jks"
+            printf %s "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/lhdf.jks"
+            keytool -list -keystore "$RUNNER_TEMP/lhdf.jks" -storepass "$KS_PASS" -alias lhdf-launcher >/dev/null \
+              || { echo "::error::A chave ou a senha nos segredos não conferem (confira se colou o valor inteiro, sem textos a mais)."; exit 1; }
             echo "LHDF_KEYSTORE=$RUNNER_TEMP/lhdf.jks" >> "$GITHUB_ENV"
           else
             echo "::warning::Sem a chave ANDROID_KEYSTORE_B64: o APK sai com chave de teste e não atualiza por cima depois."
