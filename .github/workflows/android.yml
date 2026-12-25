@@ -26,7 +26,10 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
           if [ -n "$KS_B64" ]; then
-            printf %s "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/lhdf.jks"
+            L=$(printf %s "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | wc -c); P=$(printf %s "$KS_PASS" | wc -c)
+            echo "Tamanho do segredo da chave: $L caracteres (esperado perto de 5768); senha: $P caracteres"
+            printf %s "$KS_B64" | tr -cd 'A-Za-z0-9+/=' | base64 -d > "$RUNNER_TEMP/lhdf.jks" \
+              || { echo "::error::O segredo ANDROID_KEYSTORE_B64 não é o texto da chave (tamanho $L). Cole de novo só a linha comprida do valor 2."; exit 1; }
             keytool -list -keystore "$RUNNER_TEMP/lhdf.jks" -storepass "$KS_PASS" -alias lhdf-launcher >/dev/null \
               || { echo "::error::A chave ou a senha nos segredos não conferem (confira se colou o valor inteiro, sem textos a mais)."; exit 1; }
             echo "LHDF_KEYSTORE=$RUNNER_TEMP/lhdf.jks" >> "$GITHUB_ENV"
