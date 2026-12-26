@@ -1,5 +1,5 @@
 # Gera o LHDF Launcher para Mac (.dmg) num Mac da nuvem do GitHub.
-# Como usar: aba "Actions" › "Gerar versão Mac" › "Run workflow". No fim, baixe os arquivos em "Artifacts".
+# Como usar: aba "Actions" › "Gerar versão Mac" › "Run workflow". No fim, baixe os arquivos em "Releases".
 name: Gerar versão Mac
 on:
   workflow_dispatch:
@@ -38,13 +38,6 @@ jobs:
       - name: Conferir a assinatura
         run: |
           for a in dist/mac*/*.app; do codesign --verify --deep --strict "$a" && echo "OK: $a"; done
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LHDF-Launcher-Mac
-          path: |
-            dist/*.dmg
-            dist/*.zip
-          retention-days: 30
       # publica os instaladores na página de Releases (link público para baixar), na versão do package.json
       - name: Ler a versão
         id: v
@@ -63,3 +56,12 @@ jobs:
           files: |
             dist/*.dmg
             dist/*.zip
+      # cópia de reserva por 5 dias, só se alguma etapa falhar (o normal é baixar em Releases)
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: LHDF-Launcher-Mac
+          path: |
+            dist/*.dmg
+            dist/*.zip
+          retention-days: 5

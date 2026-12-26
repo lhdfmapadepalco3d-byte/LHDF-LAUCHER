@@ -80,8 +80,8 @@ O nome do arquivo precisa ter o **nome do programa** (campo `arquivo`) e a **ver
 e rode os dois workflows abaixo. O GitHub gera o Windows e o Mac e coloca os instaladores na página
 de Releases sozinho, com o nome `v` + versão.
 
-- **Windows (.exe):** aba **Actions** › **Gerar versão Windows** › **Run workflow** › baixar em **Artifacts**.
-- **Mac (.dmg):** aba **Actions** › **Gerar versão Mac** › **Run workflow** › baixar em **Artifacts**.
+- **Windows (.exe):** aba **Actions** › **Gerar versão Windows** › **Run workflow** › baixar em **Releases**.
+- **Mac (.dmg):** aba **Actions** › **Gerar versão Mac** › **Run workflow** › baixar em **Releases**.
 
 O instalador do Windows segue o padrão LHDF: telas em português, termos de uso, atalhos na
 Área de Trabalho e no Menu Iniciar, desinstalador em Configurações › Aplicativos, sem pedir administrador.
