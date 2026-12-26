@@ -46,10 +46,6 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/LHDF-Launcher-$V.apk"
           echo "V=$V" >> "$GITHUB_ENV"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LHDF-Launcher-Android
-          path: dist/*.apk
       # só a execução manual a partir do main publica em Releases
       - name: Publicar em Releases
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -59,3 +55,10 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: LHDF Launcher ${{ env.V }}
           files: dist/*.apk
+      # o que não vai para Releases (ou falhou) fica em Artifacts por 5 dias
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && (failure() || github.event_name != 'workflow_dispatch' || github.ref != 'refs/heads/main') }}
+        with:
+          name: LHDF-Launcher-Android
+          path: dist/*.apk
+          retention-days: 5
