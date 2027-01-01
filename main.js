@@ -207,7 +207,22 @@ function platformItem(prog) {
 }
 
 async function download(item, prog, signal) {
-  const r = await net.fetch(item.download, { signal, redirect: "follow" });
+  let r = await net.fetch(item.download, { signal, redirect: "follow" });
+  // Google Drive às vezes devolve a página "não foi possível verificar vírus": segue o formulário
+  // (o SHA-256 abaixo continua garantindo que o arquivo é o original)
+  if (r.ok && /text\/html/i.test(r.headers.get("content-type") || "")) {
+    const html = await r.text();
+    const action = (html.match(/<form[^>]+action="([^"]+)"/i) || [])[1];
+    if (!action) throw new Error("Não foi possível baixar do Google Drive. Tente de novo mais tarde.");
+    const params = new URLSearchParams();
+    for (const m of html.matchAll(/<input[^>]+type="hidden"[^>]*>/gi)) {
+      const n = (m[0].match(/name="([^"]+)"/) || [])[1];
+      const v = (m[0].match(/value="([^"]*)"/) || [])[1] || "";
+      if (n) params.set(n, v);
+    }
+    const a = action.replace(/&amp;/g, "&");
+    r = await net.fetch(a + (a.includes("?") ? "&" : "?") + params, { signal });
+  }
   if (!r.ok) throw new Error("Não foi possível baixar (erro " + r.status + ").");
   const total = parseInt(r.headers.get("content-length") || "0", 10);
   const cd = r.headers.get("content-disposition") || "";
