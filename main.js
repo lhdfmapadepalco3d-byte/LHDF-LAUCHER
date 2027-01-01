@@ -13,7 +13,7 @@ const crypto = require("crypto");
 // O launcher só aceita a lista se a assinatura bater com esta chave pública, e só instala arquivos
 // cujo SHA-256 bata com o da lista.
 const CATALOG_URL = "https://lhdfmapadepalco3d.com.br/apps/catalogo.php";
-const CATALOG_PUB = "__CHAVE_PUBLICA__";
+const CATALOG_PUB = "6ccJrv3eMLM4lCvVDbE6HxingBrFuxWHvoQZKMO31zM=";
 const IS_WIN = process.platform === "win32";
 const IS_MAC = process.platform === "darwin";
 

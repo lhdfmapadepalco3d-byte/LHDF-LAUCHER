@@ -7,7 +7,7 @@
 
   // lista vem assinada do servidor LHDF: só vale se a assinatura bater com esta chave pública
   const CAT_URL = "https://lhdfmapadepalco3d.com.br/apps/catalogo.php";
-  const CAT_PUB = "__CHAVE_PUBLICA__";
+  const CAT_PUB = "6ccJrv3eMLM4lCvVDbE6HxingBrFuxWHvoQZKMO31zM=";
   const cbs = {};
   let seq = 0, progFn = null, CAT = { programas: [] };
   window.__lhdfCb = (id, res) => { const f = cbs[id]; delete cbs[id]; if (f) f(res || {}); };
