@@ -55,7 +55,7 @@ dependencies {
 
 // a tela é a mesma do PC: copia app/ e o catálogo para dentro do APK
 val copiarTela by tasks.registering(Copy::class) {
-    from(rootProject.file("../app")) { include("index.html", "android.js") }
+    from(rootProject.file("../app")) { include("index.html", "android.js", "nacl.min.js") }
     from(rootProject.file("../catalogo.json"))
     into(layout.projectDirectory.dir("src/main/assets"))
 }
