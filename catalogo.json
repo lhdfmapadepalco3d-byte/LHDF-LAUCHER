@@ -67,14 +67,15 @@
       "id": "cff",
       "nome": "CFF — Controle Financeiro para Freelancers",
       "resumo": "Almoço, janta, transporte e trabalho no calendário",
-      "descricao": "Lance os gastos e os trabalhos do mês num calendário e gere a imagem de 30 a 15 dias pronta para mandar no WhatsApp.",
-      "versao": "",
+      "descricao": "Lance almoço, janta, transporte, trabalho, horas e hora extra num calendário por cliente. Gera a imagem para o WhatsApp, o fechamento em PDF com Pix e o recibo.",
+      "versao": "1.1.23",
       "arquivo": "CFF",
       "site": "",
       "windows": {
         "nomeInstalado": "CFF",
-        "download": "",
-        "atualizarSilencioso": true
+        "download": "https://github.com/lhdfmapadepalco3d-byte/CFF---CONTROLE-FINANCEIRO-PARA-FREELANCERS/releases/download/windows-v1.1.23/CFF-Instalador-1.1.23.exe",
+        "atualizarSilencioso": true,
+        "sha256": "922d72d4f7d50cd0b2a11ca5575e8b0eedf577efe026e1fdf1ffbbef7b96d1a3"
       },
       "mac": {
         "app": "CFF.app",
@@ -83,8 +84,9 @@
       },
       "android": {
         "pacote": "com.lhdf.cff",
-        "download": "",
-        "versao": ""
+        "download": "https://github.com/lhdfmapadepalco3d-byte/CFF---CONTROLE-FINANCEIRO-PARA-FREELANCERS/releases/download/v1.1.23/CFF-1.1.23.apk",
+        "versao": "1.1.23",
+        "sha256": "93c4c9cdef0652ab43f6e9947c5dd6b400327685759489868217e3aeb0548542"
       }
     }
   ]
