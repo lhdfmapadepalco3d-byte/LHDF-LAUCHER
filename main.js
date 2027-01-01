@@ -7,9 +7,13 @@ const fs = require("fs");
 const os = require("os");
 const cp = require("child_process");
 
-// Lista de programas: lida da internet; sem internet usa a última baixada ou a que vem junto.
-const CATALOG_URL =
-  "https://raw.githubusercontent.com/lhdfmapadepalco3d-byte/LHDF-LAUCHER/main/catalogo.json";
+const crypto = require("crypto");
+
+// Lista de programas: vem assinada do servidor LHDF; sem internet usa a última lista assinada salva.
+// O launcher só aceita a lista se a assinatura bater com esta chave pública, e só instala arquivos
+// cujo SHA-256 bata com o da lista.
+const CATALOG_URL = "https://lhdfmapadepalco3d.com.br/apps/catalogo.php";
+const CATALOG_PUB = "__CHAVE_PUBLICA__";
 const IS_WIN = process.platform === "win32";
 const IS_MAC = process.platform === "darwin";
 
@@ -79,107 +83,42 @@ async function fetchWithTimeout(url, ms, opts = {}) {
   finally { clearTimeout(t); }
 }
 
-// Aceita link de compartilhamento do Google Drive em qualquer formato e devolve o link de download direto.
-function directUrl(link) {
-  const s = String(link || "").trim();
-  if (!s) return "";
-  const m = s.match(/\/file\/d\/([\w-]{10,})/) || s.match(/[?&]id=([\w-]{10,})/);
-  if (/google\.com/i.test(s) && m)
-    return `https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t`;
-  return /^https:\/\//i.test(s) ? s : "";
+// ---------- catálogo assinado ----------
+function chavePublica() {
+  const raw = Buffer.from(CATALOG_PUB, "base64");
+  const der = Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), raw]);
+  return crypto.createPublicKey({ key: der, format: "der", type: "spki" });
 }
-
-// ---------- pasta do Google Drive ----------
-// Lê a pasta pública (link "Qualquer pessoa com o link") e devolve [{id, nome}] dos arquivos.
-function folderId(link) {
-  const m = String(link || "").match(/\/folders\/([\w-]{10,})/) || String(link || "").match(/[?&]id=([\w-]{10,})/);
-  return m ? m[1] : "";
-}
-async function listFolder(link) {
-  const id = folderId(link);
-  if (!id) return [];
-  const r = await fetchWithTimeout(`https://drive.google.com/embeddedfolderview?id=${id}#list`, 10000, { cache: "no-store" });
-  if (!r.ok) return [];
-  const html = await r.text();
-  const files = [];
-  for (const part of html.split(/class="flip-entry"/).slice(1)) {
-    const fid = (part.match(/\/file\/d\/([\w-]{10,})/) || part.match(/id="entry-([\w-]{10,})"/) || [])[1];
-    const nome = ((part.match(/class="flip-entry-title"[^>]*>([^<]+)</) || [])[1] || "")
-      .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"').trim();
-    if (fid && nome) files.push({ id: fid, nome });
-  }
-  return files;
-}
-const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-const verOf = nome => (String(nome).match(/(\d+\.\d+(?:\.\d+)?)/) || [])[1] || "";
-// Escolhe na pasta o instalador mais novo de um programa (pelo nome do arquivo).
-function pickFile(files, padrao, ext, filtro) {
-  const p = norm(padrao);
-  const ok = files.filter(f => norm(f.nome).includes(p) && f.nome.toLowerCase().endsWith(ext) && (!filtro || filtro(f.nome.toLowerCase())));
-  ok.sort((a, b) => cmpVer(verOf(b.nome), verOf(a.nome)));
-  return ok[0] || null;
-}
-const driveLink = f => `https://drive.google.com/file/d/${f.id}/view`;
-function fillFromFolder(prog, files) {
-  const padrao = prog.arquivo || prog.nome;
-  const w = prog.windows = prog.windows || {};
-  const m = prog.mac = prog.mac || {};
-  const found = [];
-  if (!w.download) {
-    const f = pickFile(files, padrao, ".exe", n => !/32\s*-?bits?|ia32/.test(n));
-    if (f) { w.download = driveLink(f); found.push(f); }
-  }
-  const dmgs = n => /\.dmg$/.test(n);
-  if (!m.arm64) {
-    const f = pickFile(files, padrao, ".dmg", n => dmgs(n) && /arm64|apple|m1|silicon/.test(n)) ||
-      pickFile(files, padrao, ".dmg", n => !/x64|intel/.test(n));
-    if (f) { m.arm64 = driveLink(f); found.push(f); }
-  }
-  if (!m.x64) {
-    const f = pickFile(files, padrao, ".dmg", n => /x64|intel/.test(n)) ||
-      pickFile(files, padrao, ".dmg", n => !/arm64|apple|silicon/.test(n));
-    if (f) { m.x64 = driveLink(f); found.push(f); }
-  }
-  // a versão do arquivo mais novo vale se o catálogo não tiver uma maior
-  for (const f of found) { const v = verOf(f.nome); if (v && cmpVer(v, prog.versao) > 0) prog.versao = v; }
-}
-async function applyFolder(c) {
-  if (!c.pastaDrive) return;
-  let files = [];
-  try { files = await listFolder(c.pastaDrive); } catch (e) {}
-  if (!files.length) return;
-  for (const p of c.programas || []) fillFromFolder(p, files);
-  if (c.launcher) {
-    const l = { arquivo: c.launcher.arquivo || "LHDF Launcher", versao: c.launcher.versao, windows: c.launcher.windows, mac: c.launcher.mac };
-    fillFromFolder(l, files);
-    Object.assign(c.launcher, { versao: l.versao, windows: l.windows, mac: l.mac });
-  }
-}
-
-// ---------- catálogo ----------
-function validCatalog(c) {
-  return c && Array.isArray(c.programas) && c.programas.every(p => p && p.id && p.nome);
+// devolve o catálogo se a assinatura conferir; senão null
+function abrirEnvelope(env) {
+  try {
+    if (!env || typeof env.catalogo !== "string" || typeof env.assinatura !== "string") return null;
+    const ok = crypto.verify(null, Buffer.from(env.catalogo, "utf8"), chavePublica(), Buffer.from(env.assinatura, "base64"));
+    if (!ok) return null;
+    const c = JSON.parse(env.catalogo);
+    return c && Array.isArray(c.programas) && c.programas.every(p => p && p.id && p.nome) ? c : null;
+  } catch (e) { return null; }
 }
 async function loadCatalog() {
-  const cacheFile = path.join(app.getPath("userData"), "catalogo.json");
+  const cacheFile = path.join(app.getPath("userData"), "catalogo-assinado.json");
   try {
-    const r = await fetchWithTimeout(CATALOG_URL + "?t=" + Date.now(), 8000, { cache: "no-store" });
+    const r = await fetchWithTimeout(CATALOG_URL + "?t=" + Date.now(), 10000, { cache: "no-store" });
     if (r.ok) {
-      const c = JSON.parse(await r.text());
-      if (validCatalog(c)) {
-        try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(c)); } catch (e) {}
-        await applyFolder(c);
+      const env = JSON.parse(await r.text());
+      const c = abrirEnvelope(env);
+      if (c) {
+        try { fs.mkdirSync(path.dirname(cacheFile), { recursive: true }); fs.writeFileSync(cacheFile, JSON.stringify(env)); } catch (e) {}
         catalog = c;
         return { catalogo: c, origem: "internet" };
       }
+      catalog = { programas: [] };
+      return { catalogo: catalog, origem: "invalido" };
     }
   } catch (e) {}
-  for (const [f, origem] of [[cacheFile, "salvo"], [path.join(__dirname, "catalogo.json"), "padrao"]]) {
-    try {
-      const c = JSON.parse(fs.readFileSync(f, "utf8"));
-      if (validCatalog(c)) { await applyFolder(c); catalog = c; return { catalogo: c, origem }; }
-    } catch (e) {}
-  }
+  try {
+    const c = abrirEnvelope(JSON.parse(fs.readFileSync(cacheFile, "utf8")));
+    if (c) { catalog = c; return { catalogo: c, origem: "salvo" }; }
+  } catch (e) {}
   catalog = { programas: [] };
   return { catalogo: catalog, origem: "vazio" };
 }
@@ -258,34 +197,21 @@ async function statusAll() {
 }
 
 // ---------- download ----------
-function platformLink(prog) {
-  if (IS_WIN) return directUrl(prog.windows && prog.windows.download);
-  if (IS_MAC) {
-    const m = prog.mac || {};
-    return directUrl(process.arch === "arm64" ? m.arm64 || m.x64 : m.x64 || m.arm64);
-  }
-  return "";
+// o instalador certo para este sistema: { download, sha256, arquivo }
+function platformItem(prog) {
+  let it = null;
+  if (IS_WIN) it = prog.windows;
+  else if (IS_MAC) { const m = prog.mac || {}; it = process.arch === "arm64" ? m.arm64 || m.x64 : m.x64 || m.arm64; }
+  if (!it || !/^https:\/\//i.test(it.download || "") || !/^[0-9a-f]{64}$/i.test(it.sha256 || "")) return null;
+  return it;
 }
 
-async function download(url, prog, signal) {
-  let r = await net.fetch(url, { signal, redirect: "follow" });
-  // Google Drive às vezes devolve uma página "não foi possível verificar vírus": segue o formulário.
-  if (r.ok && /text\/html/i.test(r.headers.get("content-type") || "")) {
-    const html = await r.text();
-    const action = (html.match(/<form[^>]+action="([^"]+)"/i) || [])[1];
-    if (!action) throw new Error("O link do Google Drive não está liberado para qualquer pessoa com o link.");
-    const params = new URLSearchParams();
-    for (const m of html.matchAll(/<input[^>]+type="hidden"[^>]*>/gi)) {
-      const n = (m[0].match(/name="([^"]+)"/) || [])[1];
-      const v = (m[0].match(/value="([^"]*)"/) || [])[1] || "";
-      if (n) params.set(n, v);
-    }
-    r = await net.fetch(action.replace(/&amp;/g, "&") + (action.includes("?") ? "&" : "?") + params, { signal });
-  }
+async function download(item, prog, signal) {
+  const r = await net.fetch(item.download, { signal, redirect: "follow" });
   if (!r.ok) throw new Error("Não foi possível baixar (erro " + r.status + ").");
   const total = parseInt(r.headers.get("content-length") || "0", 10);
   const cd = r.headers.get("content-disposition") || "";
-  let name = decodeURIComponent((cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i) || [])[1] || "");
+  let name = item.arquivo || decodeURIComponent((cd.match(/filename\*=UTF-8''([^;]+)/i) || cd.match(/filename="?([^";]+)"?/i) || [])[1] || "");
   const ext = IS_WIN ? ".exe" : ".dmg";
   if (!name || !/\.(exe|dmg|zip)$/i.test(name)) name = `${prog.id}-${prog.versao || "instalador"}${ext}`;
   name = name.replace(/[\\/:*?"<>|]/g, "_");
@@ -294,12 +220,14 @@ async function download(url, prog, signal) {
   const file = path.join(dir, name);
   const out = fs.createWriteStream(file);
   const reader = r.body.getReader();
+  const hash = crypto.createHash("sha256");
   let got = 0, last = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       got += value.length;
+      hash.update(value);
       if (!out.write(Buffer.from(value))) await new Promise(res => out.once("drain", res));
       const now = Date.now();
       if (now - last > 150) { last = now; send("prog:progress", { id: prog.id, fase: "baixando", got, total }); }
@@ -308,7 +236,10 @@ async function download(url, prog, signal) {
     await new Promise(res => out.end(res));
   }
   if (total && got < total) throw new Error("O download foi interrompido. Tente de novo.");
-  if (got < 100 * 1024) throw new Error("O arquivo baixado é pequeno demais — confira o link no catálogo.");
+  if (hash.digest("hex").toLowerCase() !== item.sha256.toLowerCase()) {
+    try { fs.unlinkSync(file); } catch (e) {}
+    throw new Error("O arquivo baixado não confere com o original da LHDF. Por segurança, ele não foi instalado.");
+  }
   return file;
 }
 
@@ -367,13 +298,13 @@ ipcMain.handle("prog:install", async (e, id) => {
   const prog = findProg(id);
   if (!prog) return { ok: false, erro: "Programa não encontrado." };
   if (busy.has(id)) return { ok: false, erro: "Já está baixando." };
-  const url = platformLink(prog);
-  if (!url) return { ok: false, erro: "Este programa ainda não está disponível para o seu sistema." };
+  const item = platformItem(prog);
+  if (!item) return { ok: false, erro: "Este programa ainda não está disponível para o seu sistema." };
   const ac = new AbortController();
   busy.set(id, ac);
   try {
     send("prog:progress", { id, fase: "baixando", got: 0, total: 0 });
-    const file = await download(url, prog, ac.signal);
+    const file = await download(item, prog, ac.signal);
     send("prog:progress", { id, fase: "instalando" });
     let modo = "ok";
     if (IS_WIN) {

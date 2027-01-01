@@ -31,6 +31,7 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -206,7 +207,7 @@ class MainActivity : ComponentActivity() {
         fun link(url: String) = ui.post { openLink(url) }
 
         @JavascriptInterface
-        fun install(cb: String, id: String, url: String, name: String) {
+        fun install(cb: String, id: String, url: String, name: String, sha256: String) {
             // primeira vez: o Android pede para permitir que o launcher instale apps
             if (!packageManager.canRequestPackageInstalls()) {
                 ui.post {
@@ -225,6 +226,7 @@ class MainActivity : ComponentActivity() {
                     val c = openDownload(url)
                     if (c.responseCode != 200) throw Exception("Não foi possível baixar (erro ${c.responseCode}).")
                     val total = c.contentLengthLong
+                    val md = MessageDigest.getInstance("SHA-256")
                     var got = 0L
                     var last = 0L
                     c.inputStream.use { inp ->
@@ -234,7 +236,7 @@ class MainActivity : ComponentActivity() {
                                 if (stop.get()) throw InterruptedException()
                                 val n = inp.read(buf)
                                 if (n < 0) break
-                                out.write(buf, 0, n); got += n
+                                out.write(buf, 0, n); md.update(buf, 0, n); got += n
                                 val now = System.currentTimeMillis()
                                 if (now - last > 150) { last = now; progress(id, "baixando", got, total) }
                             }
@@ -242,7 +244,11 @@ class MainActivity : ComponentActivity() {
                     }
                     c.disconnect()
                     if (total > 0 && got < total) throw Exception("O download foi interrompido. Tente de novo.")
-                    if (got < 100 * 1024) throw Exception("O arquivo baixado é pequeno demais — confira o link no catálogo.")
+                    val hex = md.digest().joinToString("") { "%02x".format(it) }
+                    if (!hex.equals(sha256, ignoreCase = true)) {
+                        file.delete()
+                        throw Exception("O arquivo baixado não confere com o original da LHDF. Por segurança, ele não foi instalado.")
+                    }
 
                     progress(id, "instalando")
                     val pi = packageManager.packageInstaller

@@ -119,6 +119,7 @@ footer .sp{flex:1}
   <span id="ver"></span>
 </footer>
 <div id="toast"></div>
+<script src="nacl.min.js"></script>
 <script src="android.js"></script>
 <div id="dlg"><div><p id="dlgTx"></p><div class="row"><button class="ghost" id="dlgNo">Cancelar</button><button class="del" id="dlgOk">Desinstalar</button></div></div></div>
 
@@ -241,7 +242,8 @@ async function refresh(full) {
     if (full) {
       const r = await api.catalogo();
       CAT = r.catalogo || { programas: [] };
-      if (r.origem !== "internet" && r.origem !== "demo") toast("Sem internet: mostrando a última lista salva.");
+      if (r.origem === "invalido") toast("A lista de programas não passou na conferência de segurança. Tente mais tarde.", "bad");
+      else if (r.origem === "salvo") toast("Sem internet: mostrando a última lista salva.");
     }
     ST = await api.status();
   } catch (e) { toast("Não foi possível atualizar a lista.", "bad"); }
