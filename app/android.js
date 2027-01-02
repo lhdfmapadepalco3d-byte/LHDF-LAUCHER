@@ -14,6 +14,8 @@
   window.__lhdfProg = p => { if (progFn) progFn(p); };
   const call = (fn, ...a) => new Promise(r => { const id = "c" + (++seq); cbs[id] = r; N[fn](id, ...a); });
 
+  // tablet: o lado menor da tela tem 600 dp ou mais (padrão do Android)
+  const TABLET = Math.min(screen.width, screen.height) >= 600;
   const b64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
   function abrir(env) {
     try {
@@ -36,7 +38,14 @@
       try { c = abrir(JSON.parse(localStorage.getItem("lhdf-cat2"))); origem = c ? "salvo" : "vazio"; } catch (e) { origem = "vazio"; }
     }
     c = c || { programas: [] };
-    c.programas = (c.programas || []).filter(p => p.android && p.android.pacote);
+    const todos = c.programas || [];
+    // anúncio leva o link do APK do programa, mesmo que ele não apareça neste aparelho
+    c.anuncios = (Array.isArray(c.anuncios) ? c.anuncios : []).map(a => {
+      const p = todos.find(x => x.id === a.programa);
+      return Object.assign({}, a, { link: p && p.android ? p.android.download || "" : "", icone: a.icone || (p && p.icone) || "" });
+    });
+    // app só para tablet não aparece no celular (lá ele vira o quadro "Conheça também")
+    c.programas = todos.filter(p => p.android && p.android.pacote && (!p.android.somenteTablet || TABLET));
     const l = c.launcher = c.launcher || {};
     l.android = l.android || {};
     // no celular vale a versão do APK, não a do PC
@@ -50,7 +59,7 @@
 
   window.lhdf = {
     catalogo,
-    info: async () => JSON.parse(N.info()),
+    info: async () => Object.assign(JSON.parse(N.info()), { tablet: TABLET }),
     status: async () => {
       const pk = CAT.programas.map(p => p.android.pacote);
       const r = await call("installed", JSON.stringify(pk));
