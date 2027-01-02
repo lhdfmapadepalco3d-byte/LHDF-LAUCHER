@@ -3,9 +3,9 @@
   "atualizado": "2026-12-18",
   "pastaDrive": "https://drive.google.com/drive/u/1/folders/1mVN1XGOcW9fOPdjuE7Kc3e9njgN6-8q4",
   "launcher": {
-    "versao": "1.0.1",
+    "versao": "1.1.1",
     "windows": {
-      "download": ""
+      "download": "https://lhdfmapadepalco3d.com.br/apps/LHDF-Launcher-Instalador-1.1.1.exe"
     },
     "mac": {
       "arm64": "",
@@ -14,8 +14,8 @@
     "arquivo": "LHDF Launcher",
     "android": {
       "pacote": "br.com.lhdf.launcher",
-      "download": "",
-      "versao": ""
+      "download": "https://lhdfmapadepalco3d.com.br/apps/LHDF-Launcher-1.1.1.apk",
+      "versao": "1.1.1"
     }
   },
   "programas": [
@@ -39,7 +39,7 @@
         "x64": ""
       },
       "android": {
-        "pacote": "br.com.lhdf.mapadepalco",
+        "pacote": "com.lhdf.mapadepalco3d",
         "download": "",
         "versao": ""
       }
