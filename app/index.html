@@ -71,6 +71,10 @@ h2 small{color:var(--mut2);font-weight:400}
 .menu.on{display:block}.menu button{display:block;width:100%;text-align:left;background:transparent;padding:9px 12px;font-weight:500}
 .menu button:hover{background:#2b3542}.menu button.del{color:#ff8a8a}
 .prog{display:none;flex-direction:column;gap:6px}.card.busy .prog{display:flex}.card.busy .acts .main,.card.busy .more{display:none}
+.ad{border-color:rgba(255,157,60,.35);background:linear-gradient(160deg,rgba(255,157,60,.10),var(--card) 55%)}
+.ad:hover{border-color:rgba(255,157,60,.6)}
+.selo{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#ffb163;border:1px solid rgba(255,157,60,.55);vertical-align:2px}
+.ad .acts button.main{background:#ff9d3c;color:#1b1204}
 .bar{height:8px;border-radius:99px;background:#0d131a;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .2s}
 .bar.ind i{width:35%;animation:ind 1.2s ease-in-out infinite}@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
@@ -108,6 +112,8 @@ footer .sp{flex:1}
   <section class="hero" id="hero"></section>
   <h2>Seus programas <small id="sub"></small></h2>
   <div class="grid" id="grid"></div>
+  <h2 id="adsH" style="display:none">Conheça também</h2>
+  <div class="grid" id="ads"></div>
 </div></main>
 
 <footer>
@@ -166,8 +172,27 @@ function stateOf(p) {
 }
 
 // ---------- tela ----------
+// quadros "Conheça também": vêm do catálogo assinado (só texto e links https)
+function renderAds() {
+  const onde = INFO.plataforma === "android" ? (INFO.tablet ? "tablet" : "celular") : "pc";
+  const ads = (CAT.anuncios || []).filter(a => a && (a.onde === onde || a.onde === "todos" || (a.onde === "android" && onde !== "pc")));
+  $("adsH").style.display = ads.length ? "" : "none";
+  $("ads").innerHTML = ads.map(a => {
+    const p = (CAT.programas || []).find(x => x.id === a.programa) || {};
+    const envia = a.enviar && /^https:\/\//.test(a.link || "");
+    const mais = /^https:\/\//.test(a.saibaMais || "") ? a.saibaMais : "";
+    return `<div class="card ad"><div class="top"><div class="ico">${iconOf(a.iconeDe && ICONS[a.iconeDe] ? { id: a.iconeDe } : p.id ? p : { id: a.programa, nome: a.titulo, icone: a.icone })}</div>
+      <div><b>${esc(a.titulo || p.nome || "")}${a.selo ? `<span class="selo">${esc(a.selo)}</span>` : ""}</b><span>${esc(a.resumo || p.resumo || "")}</span></div></div>
+      <p class="desc">${esc(a.texto || "")}</p>
+      <div class="acts">${envia ? `<button class="main" data-act="enviar" data-ad="${esc(a.id)}">Enviar para o tablet</button>` : ""}
+        ${mais ? `<button class="${envia ? "ghost" : "main"}" data-link="${esc(mais)}">Saiba mais</button>` : ""}</div></div>`;
+  }).join("");
+}
+
 function render() {
-  const progs = CAT.programas || [];
+  const plat = INFO.plataforma === "android" ? "android" : "pc";
+  const progs = (CAT.programas || []).filter(p => !p.so || p.so === plat);
+  renderAds();
   const feat = progs.find(p => p.destaque) || progs[0];
   const hero = $("hero");
   if (feat) {
@@ -269,6 +294,11 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]");
   document.querySelectorAll(".menu.on").forEach(m => { if (!b || b.dataset.act !== "menu" || m !== b.nextElementSibling) m.classList.remove("on"); });
   if (!b) return;
+  if (b.dataset.act === "enviar") {
+    const a = (CAT.anuncios || []).find(x => x.id === b.dataset.ad);
+    if (a && /^https:\/\//.test(a.link || "")) api.link("https://wa.me/?text=" + encodeURIComponent(`${a.enviar} ${a.link}`));
+    return;
+  }
   const id = b.dataset.id, act = b.dataset.act;
   if (act === "menu") { b.nextElementSibling.classList.toggle("on"); return; }
   if (act === "cancel") { api.cancelar(id); return; }
