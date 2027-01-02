@@ -8,8 +8,8 @@
       "download": "https://lhdfmapadepalco3d.com.br/apps/LHDF-Launcher-Instalador-1.1.2.exe"
     },
     "mac": {
-      "arm64": "",
-      "x64": ""
+      "arm64": "https://lhdfmapadepalco3d.com.br/apps/LHDF-Launcher-1.1.2-Mac-arm64.dmg",
+      "x64": "https://lhdfmapadepalco3d.com.br/apps/LHDF-Launcher-1.1.2-Mac-x64.dmg"
     },
     "arquivo": "LHDF Launcher",
     "android": {
